@@ -176,6 +176,8 @@ class MessagingService : Service() {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            // Group doesn't do much by itself.
+            //.setGroup(NOTIFICATION_GROUP_KEY)
             .build()
 
         // Each notification gets a unique ID
@@ -210,5 +212,7 @@ class MessagingService : Service() {
         private const val SERVICE_CHANNEL_ID = "messaging_service_channel"
         private const val MESSAGING_CHANNEL_ID = "messaging_channel"
         private const val FOREGROUND_SERVICE_ID = 1
+        private const val NOTIFICATION_GROUP_KEY =
+            "com.cesards.playground.android.notifications.MESSAGES"
     }
 }
