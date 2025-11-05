@@ -127,6 +127,10 @@ class MessagingService : Service() {
         val senderName = senderNames[notificationCounter % senderNames.size]
         val messageText = messages[notificationCounter % messages.size]
         val shortcutId = "contact_${notificationCounter % senderNames.size}"
+        val personIndex = notificationCounter % senderNames.size
+
+        // Each message gets a unique notification ID
+        val notificationId = notificationCounter
 
         // Create and push shortcut
         createShortcut(shortcutId, senderName)
@@ -146,23 +150,15 @@ class MessagingService : Service() {
                 .build()
         )
             .setConversationTitle(senderName)
-            .addMessage(messageText, System.currentTimeMillis(), sender)
 
-        // Add previous messages for context (simulate conversation)
-//        if (notificationCounter > 1) {
-//            val prevMessage = messages[(notificationCounter - 1) % messages.size]
-//            messagingStyle.addMessage(
-//                prevMessage,
-//                System.currentTimeMillis() - 10000,
-//                sender
-//            )
-//        }
+        // Add message to messaging style
+        messagingStyle.addMessage(messageText, System.currentTimeMillis(), sender)
 
         // Create intent to open the app
         val intent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this,
-            notificationCounter,
+            notificationId,
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
@@ -176,12 +172,42 @@ class MessagingService : Service() {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            // Group doesn't do much by itself.
-            //.setGroup(NOTIFICATION_GROUP_KEY)
+            .setGroup(shortcutId) // Group notifications by person
             .build()
 
-        // Each notification gets a unique ID
-        notificationManager.notify(notificationCounter, notification)
+        // Post the individual notification
+        notificationManager.notify(notificationId, notification)
+
+        // Create and post group summary notification for this person
+        createGroupSummaryNotification(shortcutId, senderName, personIndex)
+    }
+
+    private fun createGroupSummaryNotification(
+        shortcutId: String,
+        personName: String,
+        personIndex: Int
+    ) {
+        val summaryId = 1000 + personIndex
+
+        val summaryIntent = Intent(this, MainActivity::class.java)
+        val summaryPendingIntent = PendingIntent.getActivity(
+            this,
+            summaryId,
+            summaryIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val summaryNotification = NotificationCompat.Builder(this, MESSAGING_CHANNEL_ID)
+            .setContentTitle(personName)
+            .setContentText("New messages")
+            .setSmallIcon(android.R.drawable.ic_dialog_email)
+            .setGroup(shortcutId)
+            .setGroupSummary(true) // This makes it a summary notification
+            .setAutoCancel(true)
+            .setContentIntent(summaryPendingIntent)
+            .build()
+
+        notificationManager.notify(summaryId, summaryNotification)
     }
 
     private fun createShortcut(shortcutId: String, personName: String) {

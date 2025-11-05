@@ -38,12 +38,20 @@ adb shell am start -n com.cesards.playground.android.notifications/.MainActivity
 
 Every 5 seconds, a new notification appears with:
 
-- 📱 Different notification ID (1, 2, 3, 4, ...)
+- 📱 Unique notification ID (1, 2, 3, 4, ...)
 - 👤 Contact avatar on the left
 - 💬 Sender name (Alice, Bob, Carol, David, or Emma)
 - 📝 Message text (10 different messages)
 - 🕐 Timestamp
-- 📜 Previous message for context
+- 📦 Grouped by sender (messages from same person group together)
+
+### Grouping Behavior
+
+When a person sends multiple messages:
+
+- **Collapsed**: Shows a summary notification ("Alice Johnson - New messages")
+- **Expanded**: Tap to see all individual messages from that person
+- Each person has their own group (max 5 groups total)
 
 ### Stop Notifications
 
@@ -61,17 +69,22 @@ Every 5 seconds, a new notification appears with:
 20 sec → Notification #4: David Brown: "I'm running a bit late, be there in 5!"
 25 sec → Notification #5: Emma Davis: "Thanks for your help!"
 30 sec → Notification #6: Alice Johnson: "Looking forward to our meeting"
+35 sec → Notification #7: Bob Smith: "Can you send me that file?"
 ... continues until stopped
 ```
+
+**Key Point**: Each person has their own notification that updates with their latest message, and
+messages from the same person are grouped together!
 
 ## Notification Behavior
 
 ### Multiple Notifications
 
-- ✅ Each has unique ID - they stack up
+- ✅ Each message has unique ID - they don't replace each other
 - ✅ Can dismiss individually
 - ✅ Each shows different sender/message
 - ✅ All use Messaging style
+- ✅ Messages from same person automatically group together
 
 ### Avatar Display
 
@@ -79,6 +92,13 @@ Every 5 seconds, a new notification appears with:
 - ✅ Appears on LEFT side of notification
 - ✅ Enabled by publishing shortcuts
 - ✅ Associated with each contact
+
+### Grouping
+
+- ✅ Messages from same person share a group key
+- ✅ Summary notification shows "Name - New messages"
+- ✅ Expand to see all individual messages
+- ✅ Each person's group is independent
 
 ### Interaction
 
@@ -122,3 +142,4 @@ Every 5 seconds, a new notification appears with:
 3. Message notifications remain in shade
 4. Swipe to clear individual notifications
 5. Or use "Clear all" in notification shade
+
